@@ -1,0 +1,6 @@
+GitHub'da qo'lda o'chiring:
+dentai.db
+dentai.db-shm
+dentai.db-wal
+logs/clinic.log
+templates/admin_app.html

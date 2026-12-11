@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DentAI Pro — Klinika Boshqaruv Paneli</title>
+  <!-- Telegram WebApp JS SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      overscroll-behavior-y: none;
+    }
+    .clean-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+    }
+    .drawer-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 antialiased selection:bg-blue-600 selection:text-white">
+
+  <!-- =================================================================== -->
+  <!-- 1. LOGIN SCREEN (Clean Medical B2B Auth)                            -->
+  <!-- =================================================================== -->
+  <div id="login-screen" class="fixed inset-0 z-50 bg-[#F8FAFC] flex flex-col justify-center px-5 hidden">
+    <div class="max-w-md w-full mx-auto clean-card rounded-2xl p-6">
+      <div class="flex items-center gap-3.5 mb-6">
+        <div class="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm">
+          <i data-lucide="shield-check" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <span class="text-sm font-semibold text-blue-600 block">DentAI Pro • B2B</span>
+          <h1 class="text-xl font-bold text-slate-900 tracking-tight">Klinika Boshqaruv Paneli</h1>
+        </div>
+      </div>
+
+      <p class="text-base text-slate-600 mb-5">
+        Xush kelibsiz, Xo'jayin! Klinika ko'rsatkichlari va bemorlar ro'yxatini boshqarish uchun tizimga kiring.
+      </p>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Login</label>
+          <input
+            id="login-input"
+            type="text"
+            value="admin"
+            required
+            placeholder="admin"
+            class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-base font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Parol</label>
+          <input
+            id="password-input"
+            type="password"
+            required
+            placeholder="••••••••"
+            class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 text-base font-medium focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 transition"
+          />
+        </div>
+
+        <div id="login-error" class="hidden text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+          Login yoki parol noto'g'ri!
+        </div>
+
+        <button
+          type="submit"
+          id="login-btn"
+          class="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-semibold text-base transition"
+        >
+          Tizimga kirish
+        </button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-slate-200 flex items-center justify-between text-sm text-slate-600">
+        <span>Kirish ma'lumotlarini klinika egasi biladi</span>
+        <span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 2. MAIN EXECUTIVE DASHBOARD (Apple Health / Linear Medical UI)      -->
+  <!-- =================================================================== -->
+  <div id="app-content" class="max-w-lg mx-auto">
+
+    <!-- HEADER: Clinic Name, Date, "Xush kelibsiz, Xo'jayin", Quick Filters -->
+    <header class="bg-white border-b border-slate-200 px-4 pt-4 pb-3.5 sticky top-0 z-30">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-base shrink-0 shadow-sm">
+            DP
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="header-clinic-name" class="text-sm font-semibold text-blue-600 truncate">Orzu Stom Clinic</span>
+              <span class="text-slate-300">•</span>
+              <span id="header-current-date" class="text-sm font-medium text-slate-600">Bugun</span>
+            </div>
+            <h1 class="text-lg font-bold text-slate-900 tracking-tight truncate">
+              Xush kelibsiz, Xo'jayin
+            </h1>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            onclick="refreshAllData()"
+            title="Yangilash"
+            class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition"
+          >
+            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+          </button>
+          <button
+            onclick="logoutAdmin()"
+            title="Chiqish"
+            class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 flex items-center justify-center text-slate-700 transition"
+          >
+            <i data-lucide="log-out" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Date Filters: Bugun | Ertaga | Haftalik -->
+      <div class="mt-3.5 grid grid-cols-3 gap-2 bg-slate-100 p-1 rounded-xl">
+        <button
+          id="filter-today"
+          onclick="setDateFilter('today')"
+          class="py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm"
+        >
+          Bugun
+        </button>
+        <button
+          id="filter-tomorrow"
+          onclick="setDateFilter('tomorrow')"
+          class="py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          Ertaga
+        </button>
+        <button
+          id="filter-week"
+          onclick="setDateFilter('week')"
+          class="py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900"
+        >
+          Haftalik
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="px-4 pt-4 space-y-5">
+
+      <!-- =============================================================== -->
+      <!-- VIEW 1: ASOSIY KO'RSATKICHLAR VA BEMORLAR RO'YXATI              -->
+      <!-- =============================================================== -->
+      <section id="view-dashboard" class="space-y-5">
+
+        <!-- MODULE 4: KPI SUMMARY GRID (2x2) -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-base font-bold text-slate-900">Asosiy ko'rsatkichlar</h2>
+            <span id="active-filter-badge" class="text-sm font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md">
+              Bugungi holat
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <!-- Card 1: Bugungi qabullar -->
+            <div class="clean-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-600">Bugungi qabullar</span>
+                <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+                  <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-today-appointments" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="mt-1 text-sm font-medium text-slate-600">
+                Konversiya: <span id="kpi-conversion-rate" class="font-bold text-emerald-700">0%</span>
+              </div>
+            </div>
+
+            <!-- Card 2: Kutilayotgan tushum (UZS) -->
+            <div class="clean-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-600">Kutilayotgan tushum</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="wallet" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-expected-revenue" class="text-xl font-extrabold text-slate-900 tracking-tight">0 UZS</div>
+              <div class="mt-1 text-sm font-medium text-emerald-700">
+                Faol yozuvlar bo'yicha
+              </div>
+            </div>
+
+            <!-- Card 3: Kutilayotganlar (Pending) -->
+            <div class="clean-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-600">Kutilayotganlar</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-pending-count" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="mt-1 text-sm font-medium text-slate-600">
+                Tasdiqlangan navbat
+              </div>
+            </div>
+
+            <!-- Card 4: Kelmaganlar (No-shows) -->
+            <div class="clean-card rounded-2xl p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-slate-600">Kelmaganlar</span>
+                <div class="w-8 h-8 rounded-lg bg-red-50 text-red-600 flex items-center justify-center">
+                  <i data-lucide="user-x" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="kpi-noshow-count" class="text-2xl font-extrabold text-slate-900">0</div>
+              <div class="mt-1 text-sm font-medium text-slate-600">
+                Bekor / No-show
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reminder Dispatch Bar (Module 5 Quick Trigger) -->
+        <div class="clean-card rounded-2xl p-4 flex items-center justify-between gap-3 bg-slate-900 text-white border-slate-900">
+          <div class="min-w-0">
+            <div class="text-base font-bold text-white">1–2 soatlik Avto-Eslatma & SMS</div>
+            <div id="reminder-status-label" class="text-sm text-slate-300">
+              Bemorlarga Telegram + Eskiz SMS tasdiq yuborish
+            </div>
+          </div>
+          <button
+            onclick="triggerRemindersNow()"
+            id="trigger-reminder-btn"
+            class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shrink-0 transition"
+          >
+            Yuborish
+          </button>
+        </div>
+
+        <!-- INTERACTIVE PATIENT CARDS -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Bemorlar ro'yxati</h2>
+              <p class="text-sm text-slate-600">Batafsil ko'rish va boshqarish uchun kartochkani bosing</p>
+            </div>
+            <span id="patients-count-pill" class="px-3 py-1 rounded-lg bg-slate-200/80 text-slate-800 text-sm font-bold">
+              0 ta
+            </span>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="patient-search-input"
+              type="text"
+              oninput="renderAppointmentsList()"
+              placeholder="Bemor ismi, telefon yoki shifokor..."
+              class="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-300 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600"
+            />
+          </div>
+
+          <div id="appointments-container" class="space-y-3">
+            <!-- Rendered dynamically via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 2: AI AGENT (UNIVERSAL CLINIC CONTROLLER IN MINI APP)      -->
+      <!-- =============================================================== -->
+      <section id="view-copilot" class="space-y-4 hidden">
+        <div class="clean-card rounded-2xl p-4">
+          <div class="flex items-center gap-3 mb-2">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold">
+              AI
+            </div>
+            <div>
+              <h2 class="text-base font-bold text-slate-900">AI Agent</h2>
+              <p class="text-sm text-slate-600">Universal AI Operatsion Boshqaruvchi (SQLite & Bemorlar boti)</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button onclick="askQuickCopilot('Ertaga nechta bo\'sh o\'rin bor?')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+              📅 Ertaga nechta bo'sh o'rin bor?
+            </button>
+            <button onclick="askQuickCopilot('Dr. Malika ertaga ishlamaydi')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+              🔒 Dr. Malika ertaga ishlamaydi
+            </button>
+            <button onclick="askQuickCopilot('Plomba narxini 300 000 so\'m qil')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+              💰 Plomba narxini 300 000 so'm qil
+            </button>
+            <button onclick="askQuickCopilot('Lidlarni qanday oshiramiz?')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+              🚀 Lidlarni qanday oshiramiz?
+            </button>
+          </div>
+        </div>
+
+        <div id="copilot-messages" class="space-y-3">
+          <div class="clean-card rounded-2xl p-4 text-base text-slate-800">
+            <b>Assalomu alaykum, Xo'jayin!</b> Klinika bo'yicha istalgan savolingizni yozing yoki yuqoridagi tezkor tugmalardan birini bosing.
+          </div>
+        </div>
+
+        <form onsubmit="submitCopilotForm(event)" class="flex gap-2">
+          <input
+            id="copilot-input"
+            type="text"
+            placeholder="Savolingizni yozing, Xo'jayin..."
+            class="flex-1 px-4 py-3 rounded-xl bg-white border border-slate-300 text-base text-slate-900 focus:outline-none focus:border-blue-600"
+          />
+          <button
+            type="submit"
+            id="copilot-send-btn"
+            class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-base shrink-0 transition"
+          >
+            Yuborish
+          </button>
+        </form>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- VIEW 3: XIZMATLAR VA NARXLAR (PRAY-LIST BOSHQARUVI)             -->
+      <!-- =============================================================== -->
+      <section id="view-services" class="space-y-4 hidden">
+        <div class="clean-card rounded-2xl p-4">
+          <h2 class="text-base font-bold text-slate-900">Xizmatlar va boshlang'ich narxlar</h2>
+          <p class="text-sm text-slate-600 mt-0.5">
+            Narxni o'zgartirsangiz, Bemorlar boti (@dentai_1bot) shu zahoti yangi narx bo'yicha javob beradi.
+          </p>
+        </div>
+
+        <div id="services-container" class="space-y-3">
+          <!-- Rendered dynamically -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODULE 4: INTERACTIVE PATIENT DETAIL BOTTOM MODAL / DRAWER          -->
+  <!-- =================================================================== -->
+  <div id="patient-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closePatientModal()" class="absolute inset-0 drawer-backdrop"></div>
+
+    <div class="absolute bottom-0 left-0 right-0 max-w-lg mx-auto bg-white rounded-t-3xl border-t border-slate-200 p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-4"></div>
+
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span id="modal-status-badge" class="inline-block px-3 py-1 rounded-lg text-sm font-bold bg-blue-50 text-blue-700 mb-1.5">
+            Kutilmoqda
+          </span>
+          <h3 id="modal-patient-name" class="text-xl font-extrabold text-slate-900">Bemor Ismi</h3>
+          <p id="modal-patient-meta" class="text-base font-medium text-slate-600">+998 90 000 00 00 • 29 yosh</p>
+        </div>
+        <button
+          onclick="closePatientModal()"
+          class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Details Grid -->
+      <div class="space-y-3 bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-4">
+        <div class="flex items-center justify-between text-base">
+          <span class="text-slate-600 font-medium">Shifokor:</span>
+          <span id="modal-doctor-name" class="font-bold text-slate-900">Dr. Sardor Rahimov</span>
+        </div>
+        <div class="flex items-center justify-between text-base">
+          <span class="text-slate-600 font-medium">Sana va vaqt:</span>
+          <span id="modal-datetime" class="font-bold text-blue-700">Bugun, 15:00</span>
+        </div>
+        <div class="flex items-center justify-between text-base">
+          <span class="text-slate-600 font-medium">Xizmat turi:</span>
+          <span id="modal-service-name" class="font-semibold text-slate-900 text-right">Kariyes davolash</span>
+        </div>
+        <div class="pt-2 border-t border-slate-200">
+          <span class="block text-sm font-bold text-slate-700 mb-1">🦷 Shikoyat va AI Tahlili:</span>
+          <p id="modal-ai-notes" class="text-base text-slate-800 bg-white border border-slate-200 rounded-xl p-3">
+            Pastki o'ng tishda og'riq
+          </p>
+        </div>
+      </div>
+
+      <!-- Inline Time Reschedule Picker (Toggled by "🔄 Vaqtni ko'chirish") -->
+      <div id="reschedule-box" class="hidden bg-blue-50/70 border border-blue-200 rounded-2xl p-4 mb-4 space-y-3">
+        <div class="text-base font-bold text-slate-900">🔄 Yangi sana va vaqtni tanlang</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Sana</label>
+            <input
+              id="reschedule-date-input"
+              type="date"
+              class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-base font-semibold text-slate-900"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1">Soat</label>
+            <select
+              id="reschedule-time-input"
+              class="w-full px-3 py-2.5 rounded-xl bg-white border border-slate-300 text-base font-semibold text-slate-900"
+            >
+              <option value="09:30">09:30</option>
+              <option value="10:30">10:30</option>
+              <option value="11:30">11:30</option>
+              <option value="14:00">14:00</option>
+              <option value="15:00">15:00</option>
+              <option value="16:00">16:00</option>
+              <option value="17:30">17:30</option>
+            </select>
+          </div>
+        </div>
+        <button
+          onclick="saveRescheduledAppointment()"
+          id="save-reschedule-btn"
+          class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-base transition"
+        >
+          Yangi vaqtni saqlash
+        </button>
+      </div>
+
+      <!-- MODULE 4: 4 QUICK ACTION BUTTONS -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button
+          onclick="updateSelectedAppointmentStatus('attended')"
+          class="py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2 transition"
+        >
+          <span>✅ Keldi (Bajarildi)</span>
+        </button>
+
+        <button
+          onclick="toggleReschedulePicker()"
+          class="py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2 transition"
+        >
+          <span>🔄 Vaqtni ko'chirish</span>
+        </button>
+
+        <button
+          onclick="updateSelectedAppointmentStatus('no_show')"
+          class="py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2 transition"
+        >
+          <span>❌ Kelmadi / Bekor</span>
+        </button>
+
+        <a
+          id="modal-call-link"
+          href="tel:+998901234567"
+          class="py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-bold text-base flex items-center justify-center gap-2 transition text-center"
+        >
+          <span>📞 Qo'ng'iroq</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- 3. BOTTOM NAVIGATION BAR                                            -->
+  <!-- =================================================================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-3 py-2">
+    <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
+      <button
+        id="nav-dashboard"
+        onclick="switchTab('dashboard')"
+        class="flex flex-col items-center justify-center py-2 rounded-xl bg-blue-50 text-blue-600 font-bold text-sm transition"
+      >
+        <i data-lucide="layout-grid" class="w-5 h-5 mb-1"></i>
+        <span>Qabullar</span>
+      </button>
+
+      <button
+        id="nav-copilot"
+        onclick="switchTab('copilot')"
+        class="flex flex-col items-center justify-center py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold text-sm transition"
+      >
+        <i data-lucide="bot" class="w-5 h-5 mb-1"></i>
+        <span>AI Agent</span>
+      </button>
+
+      <button
+        id="nav-services"
+        onclick="switchTab('services')"
+        class="flex flex-col items-center justify-center py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold text-sm transition"
+      >
+        <i data-lucide="sliders" class="w-5 h-5 mb-1"></i>
+        <span>Narxlar</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // Initialize Telegram WebApp
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const STORAGE_KEY = 'dentai_pro_admin_session';
+
+    // /api/admin/* so'rovlariga imzolangan tokenni avtomatik qo'shadi; token eskirsa, login oynasiga qaytaradi
+    (function () {
+      const nativeFetch = window.fetch.bind(window);
+      window.fetch = async function (input, init) {
+        const url = typeof input === 'string' ? input : (input && input.url) || '';
+        const isAdminApi = url.startsWith('/api/') && !url.startsWith('/api/admin/login') && !url.startsWith('/api/chat');
+        if (isAdminApi) {
+          init = init || {};
+          const headers = new Headers(init.headers || {});
+          const tok = localStorage.getItem(STORAGE_KEY);
+          if (tok) headers.set('Authorization', 'Bearer ' + tok);
+          init.headers = headers;
+        }
+        const res = await nativeFetch(input, init);
+        if (isAdminApi && res.status === 401) {
+          localStorage.removeItem(STORAGE_KEY);
+          const ls = document.getElementById('login-screen');
+          if (ls) ls.classList.remove('hidden');
+        }
+        return res;
+      };
+    })();
+    let allAppointments = [];
+    let allServices = [];
+    let currentFilter = 'today'; // 'today' | 'tomorrow' | 'week'
+    let selectedAppointment = null;
+
+    function formatUzs(amount) {
+      const num = Number(amount || 0);
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' UZS';
+    }
+
+    function getTodayIso() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getTomorrowIso() {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function checkSession() {
+      const todayFormatted = new Date().toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long' });
+      document.getElementById('header-current-date').textContent = todayFormatted;
+
+      const token = localStorage.getItem(STORAGE_KEY);
+      if (!token) {
+        document.getElementById('login-screen').classList.remove('hidden');
+      } else {
+        document.getElementById('login-screen').classList.add('hidden');
+        refreshAllData();
+      }
+      lucide.createIcons();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const login = document.getElementById('login-input').value.trim();
+      const password = document.getElementById('password-input').value.trim();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          errBox.textContent = data.detail || "Login yoki parol noto'g'ri!";
+          errBox.classList.remove('hidden');
+          return;
+        }
+        localStorage.setItem(STORAGE_KEY, data.token);
+        document.getElementById('login-screen').classList.add('hidden');
+        refreshAllData();
+      } catch (err) {
+        errBox.textContent = "Server bilan bog'lanishda xatolik";
+        errBox.classList.remove('hidden');
+      }
+    });
+
+    function logoutAdmin() {
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    async function refreshAllData() {
+      await Promise.all([loadStats(), loadAppointments(), loadServices()]);
+      lucide.createIcons();
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch('/api/admin/stats');
+        const data = await res.json();
+        if (data.clinic && data.clinic.name) {
+          document.getElementById('header-clinic-name').textContent = data.clinic.name;
+        }
+        document.getElementById('kpi-today-appointments').textContent = data.today_appointments ?? 0;
+        document.getElementById('kpi-conversion-rate').textContent = (data.conversion_rate ?? 0) + '%';
+        document.getElementById('kpi-expected-revenue').textContent = formatUzs(data.estimated_revenue_uzs ?? 0);
+        document.getElementById('kpi-pending-count').textContent = data.pending_appointments ?? data.booked_appointments ?? 0;
+        document.getElementById('kpi-noshow-count').textContent = data.no_show_appointments ?? 0;
+      } catch (err) {
+        console.error('Stats load error:', err);
+      }
+    }
+
+    async function loadAppointments() {
+      try {
+        const res = await fetch('/api/admin/appointments');
+        const data = await res.json();
+        allAppointments = Array.isArray(data.appointments) ? data.appointments : [];
+        renderAppointmentsList();
+      } catch (err) {
+        console.error('Appointments load error:', err);
+      }
+    }
+
+    function setDateFilter(filterKey) {
+      currentFilter = filterKey;
+      const buttons = {
+        today: document.getElementById('filter-today'),
+        tomorrow: document.getElementById('filter-tomorrow'),
+        week: document.getElementById('filter-week')
+      };
+      Object.entries(buttons).forEach(([k, btn]) => {
+        if (k === filterKey) {
+          btn.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition bg-white text-slate-900 shadow-sm';
+        } else {
+          btn.className = 'py-2 px-3 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      const badgeLabels = {
+        today: 'Bugungi qabullar',
+        tomorrow: 'Ertangi qabullar',
+        week: 'Haftalik barcha qabullar'
+      };
+      document.getElementById('active-filter-badge').textContent = badgeLabels[filterKey] || 'Bugungi holat';
+      renderAppointmentsList();
+    }
+
+    function matchesActiveDateFilter(appt) {
+      const rawDate = String(appt.appointment_date || '').toLowerCase();
+      const todayIso = getTodayIso();
+      const tomorrowIso = getTomorrowIso();
+
+      if (currentFilter === 'today') {
+        return rawDate.includes('bugun') || rawDate === todayIso;
+      }
+      if (currentFilter === 'tomorrow') {
+        return rawDate.includes('ertaga') || rawDate === tomorrowIso;
+      }
+      return true;
+    }
+
+    function getStatusBadgeInfo(status) {
+      const s = String(status || 'booked').toLowerCase();
+      if (s === 'attended' || s === 'completed') {
+        return { label: '✅ Keldi (Bajarildi)', classes: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+      }
+      if (s === 'no_show' || s === 'cancelled') {
+        return { label: '❌ Kelmadi / Bekor', classes: 'bg-rose-50 text-rose-700 border border-rose-200' };
+      }
+      return { label: '⏳ Kutilmoqda', classes: 'bg-blue-50 text-blue-700 border border-blue-200' };
+    }
+
+    function renderAppointmentsList() {
+      const container = document.getElementById('appointments-container');
+      const query = (document.getElementById('patient-search-input').value || '').trim().toLowerCase();
+
+      let filtered = allAppointments.filter(matchesActiveDateFilter);
+      // If 'today' or 'tomorrow' filter has 0 matches on fresh seed, fall back to showing all so screen isn't blank
+      if (filtered.length === 0 && allAppointments.length > 0 && !query) {
+        filtered = allAppointments;
+      }
+
+      if (query) {
+        filtered = filtered.filter((a) => {
+          const hay = `${a.patient_name || ''} ${a.patient_phone || ''} ${a.doctor_name || ''} ${a.service_name || ''} ${a.complaint || ''}`.toLowerCase();
+          return hay.includes(query);
+        });
+      }
+
+      document.getElementById('patients-count-pill').textContent = `${filtered.length} ta`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="clean-card rounded-2xl p-6 text-center text-base text-slate-600">
+            Hozircha ushbu filtr bo'yicha qabullar topilmadi.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((appt) => {
+        const badge = getStatusBadgeInfo(appt.status);
+        const complaintText = appt.complaint || appt.service_name || "Birlamchi ko'rik";
+        const ageText = appt.patient_age ? `${appt.patient_age} yosh` : '29 yosh';
+
+        return `
+          <div
+            onclick="openPatientModal(${appt.id})"
+            class="clean-card rounded-2xl p-4 hover:border-blue-400 active:scale-[0.99] transition cursor-pointer"
+          >
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(appt.patient_name || 'Bemor')}</h3>
+                <p class="text-sm font-medium text-slate-600">${escapeHtml(appt.patient_phone || '')} • ${ageText}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-sm font-bold ${badge.classes}">
+                ${badge.label}
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t border-slate-100 text-sm">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 font-bold">
+                ⏰ ${escapeHtml(appt.appointment_date || 'Bugun')}, ${escapeHtml(appt.appointment_time || '11:00')}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 font-semibold">
+                🩺 ${escapeHtml(appt.doctor_name || 'Dr. Shifokor')}
+              </span>
+            </div>
+
+            <div class="mt-2.5 text-sm text-slate-700 font-medium line-clamp-2">
+              🦷 <b>Shikoyat:</b> ${escapeHtml(complaintText)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPatientModal(appointmentId) {
+      const appt = allAppointments.find((a) => Number(a.id) === Number(appointmentId));
+      if (!appt) return;
+      selectedAppointment = appt;
+
+      const badge = getStatusBadgeInfo(appt.status);
+      const modalBadge = document.getElementById('modal-status-badge');
+      modalBadge.className = `inline-block px-3 py-1 rounded-lg text-sm font-bold mb-1.5 ${badge.classes}`;
+      modalBadge.textContent = badge.label;
+
+      const ageText = appt.patient_age ? `${appt.patient_age} yosh` : '29 yosh';
+      document.getElementById('modal-patient-name').textContent = appt.patient_name || 'Bemor';
+      document.getElementById('modal-patient-meta').textContent = `${appt.patient_phone || '+998'} • ${ageText}`;
+      document.getElementById('modal-doctor-name').textContent = appt.doctor_name || 'Dr. Sardor Rahimov';
+      document.getElementById('modal-datetime').textContent = `${appt.appointment_date || 'Bugun'}, soat ${appt.appointment_time || '11:00'}`;
+      document.getElementById('modal-service-name').textContent = appt.service_name || "Stomatologik ko'rik";
+
+      const aiNotes = appt.ai_summary || appt.complaint || appt.notes || "Birlamchi ko'rik va 3D rentgen diagnostika";
+      document.getElementById('modal-ai-notes').textContent = aiNotes;
+
+      const cleanDial = String(appt.patient_phone || '+998901234567').replace(/[^\d+]/g, '');
+      document.getElementById('modal-call-link').href = `tel:${cleanDial}`;
+
+      // Pre-fill reschedule inputs
+      const dateInput = document.getElementById('reschedule-date-input');
+      const rawDate = String(appt.appointment_date || '');
+      dateInput.value = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : getTomorrowIso();
+      document.getElementById('reschedule-box').classList.add('hidden');
+
+      document.getElementById('patient-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closePatientModal() {
+      document.getElementById('patient-modal').classList.add('hidden');
+      selectedAppointment = null;
+    }
+
+    function toggleReschedulePicker() {
+      const box = document.getElementById('reschedule-box');
+      box.classList.toggle('hidden');
+    }
+
+    async function updateSelectedAppointmentStatus(newStatus) {
+      if (!selectedAppointment) return;
+      try {
+        const res = await fetch(`/api/admin/appointments/${selectedAppointment.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if (res.ok) {
+          closePatientModal();
+          await refreshAllData();
+        }
+      } catch (err) {
+        console.error('Status update error:', err);
+      }
+    }
+
+    async function saveRescheduledAppointment() {
+      if (!selectedAppointment) return;
+      const newDate = document.getElementById('reschedule-date-input').value;
+      const newTime = document.getElementById('reschedule-time-input').value;
+      if (!newDate || !newTime) return;
+
+      const btn = document.getElementById('save-reschedule-btn');
+      btn.textContent = 'Saqlanmoqda...';
+      try {
+        const res = await fetch(`/api/admin/appointments/${selectedAppointment.id}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            status: 'booked',
+            appointment_date: newDate,
+            appointment_time: newTime
+          })
+        });
+        if (res.ok) {
+          closePatientModal();
+          await refreshAllData();
+        }
+      } catch (err) {
+        console.error('Reschedule error:', err);
+      } finally {
+        btn.textContent = 'Yangi vaqtni saqlash';
+      }
+    }
+
+    async function triggerRemindersNow() {
+      const btn = document.getElementById('trigger-reminder-btn');
+      const label = document.getElementById('reminder-status-label');
+      btn.disabled = true;
+      btn.textContent = 'Yuborilmoqda...';
+      try {
+        const res = await fetch('/api/admin/reminders/run', { method: 'POST' });
+        const data = await res.json();
+        label.textContent = `✅ ${data.count || 0} ta bemorga Telegram + SMS eslatma yuborildi!`;
+      } catch (err) {
+        label.textContent = 'Eslatma yuborishda xatolik';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Yuborish';
+      }
+    }
+
+    // Services Management
+    async function loadServices() {
+      try {
+        const res = await fetch('/api/admin/services');
+        const data = await res.json();
+        allServices = Array.isArray(data.services) ? data.services : [];
+        const container = document.getElementById('services-container');
+        container.innerHTML = allServices.map((s) => `
+          <div class="clean-card rounded-2xl p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-sm font-bold text-blue-600">${escapeHtml(s.category || 'Stomatologiya')}</span>
+                <h3 class="text-base font-bold text-slate-900">${escapeHtml(s.name_uz || '')}</h3>
+              </div>
+              <span class="text-sm font-semibold text-slate-600">${escapeHtml(s.warranty || '')}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                id="srv-price-${s.id}"
+                type="number"
+                value="${s.starting_price_uzs || 0}"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-base font-bold text-slate-900"
+              />
+              <button
+                onclick="saveServicePrice(${s.id})"
+                id="srv-btn-${s.id}"
+                class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition"
+              >
+                Saqlash
+              </button>
+            </div>
+          </div>
+        `).join('');
+      } catch (err) {
+        console.error('Services error:', err);
+      }
+    }
+
+    async function saveServicePrice(serviceId) {
+      const input = document.getElementById(`srv-price-${serviceId}`);
+      const btn = document.getElementById(`srv-btn-${serviceId}`);
+      const val = Number(input.value || 0);
+      btn.textContent = '...';
+      try {
+        await fetch(`/api/admin/services/${serviceId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ starting_price_uzs: val })
+        });
+        btn.textContent = 'Saqlandi ✅';
+        setTimeout(() => { btn.textContent = 'Saqlash'; }, 1500);
+      } catch (err) {
+        btn.textContent = 'Xato';
+      }
+    }
+
+    // AI Copilot ("Xo'jayin" Persona)
+    function askQuickCopilot(questionText) {
+      document.getElementById('copilot-input').value = questionText;
+      sendCopilotMessage(questionText);
+    }
+
+    function submitCopilotForm(e) {
+      e.preventDefault();
+      const input = document.getElementById('copilot-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      sendCopilotMessage(text);
+    }
+
+    async function sendCopilotMessage(messageText) {
+      const box = document.getElementById('copilot-messages');
+      box.innerHTML += `
+        <div class="bg-blue-600 text-white rounded-2xl p-3.5 ml-8 text-base font-medium">
+          ${escapeHtml(messageText)}
+        </div>
+      `;
+      const btn = document.getElementById('copilot-send-btn');
+      btn.disabled = true;
+      btn.textContent = '...';
+
+      try {
+        const res = await fetch('/api/admin/copilot', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: 'admin_mini_app', message: messageText, admin_name: "Xo'jayin" })
+        });
+        const data = await res.json();
+        const replyHtml = (data.reply || "Xo'p bo'ladi, Xo'jayin!").replace(/\n/g, '<br/>');
+        box.innerHTML += `
+          <div class="clean-card rounded-2xl p-4 mr-4 text-base text-slate-900 leading-relaxed">
+            ${replyHtml}
+          </div>
+        `;
+        await refreshAllData();
+      } catch (err) {
+        box.innerHTML += `
+          <div class="clean-card rounded-2xl p-4 text-base text-red-600">
+            Aloqa xatosi yuz berdi.
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Yuborish';
+      }
+    }
+
+    function switchTab(tab) {
+      const views = ['dashboard', 'copilot', 'services'];
+      views.forEach((v) => {
+        const sec = document.getElementById(`view-${v}`);
+        const nav = document.getElementById(`nav-${v}`);
+        if (v === tab) {
+          sec.classList.remove('hidden');
+          nav.className = 'flex flex-col items-center justify-center py-2 rounded-xl bg-blue-50 text-blue-600 font-bold text-sm transition';
+        } else {
+          sec.classList.add('hidden');
+          nav.className = 'flex flex-col items-center justify-center py-2 rounded-xl text-slate-600 hover:text-slate-900 font-semibold text-sm transition';
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>

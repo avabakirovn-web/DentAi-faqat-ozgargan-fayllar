@@ -1,0 +1,18 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+logs/
+__pycache__/
+*.pyc
+.env*
+!.env.example
+
+# Ma'lumotlar bazasi: bemorlarning shaxsiy ma'lumotlari repoga tushmasin
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3

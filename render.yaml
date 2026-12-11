@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: dentai-clinic-agent
+    runtime: python
+    plan: free            # DIQQAT: free rejada disk vaqtinchalik - har deployda baza tozalanadi (QOLLANMA.md ga qarang)
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ADMIN_BOT_TOKEN
+        sync: false
+      - key: ADMIN_TELEGRAM_ID
+        sync: false
+      - key: ADMIN_PASSWORD          # klinika egasi paroli (o'rnatilmasa, admin panelga kirish yopiq)
+        sync: false
+      - key: ADMIN_TOKEN_SECRET      # admin tokenlarini imzolash uchun (avtomatik yaratiladi)
+        generateValue: true
+      - key: WEBHOOK_SECRET          # Make.com / ManyChat so'rovlaridagi X-Webhook-Secret qiymati
+        sync: false
+      - key: META_APP_SECRET         # Meta App Secret (Instagram imzosini tekshirish uchun, ixtiyoriy)
+        sync: false
+      - key: VERIFY_TOKEN            # Meta webhook ulash tokeni
+        sync: false
+      - key: USE_AGENTS              # 1 = yangi ko'p-agentli miya, 0 = eski mantiq
+        value: "0"
+      - key: DATABASE_PATH
+        value: dentai.db
